@@ -1,0 +1,74 @@
+services:
+  db:
+    image: postgres:16
+    container_name: tg_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: tg_game_db
+      POSTGRES_USER: tg_user
+      POSTGRES_PASSWORD: tg_password
+    ports:
+      - "5433:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+
+  app:
+    build: .
+    image: tg-backend-app:latest
+    container_name: tg_backend
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: tg_user
+      DB_PASSWORD: tg_password
+      DB_NAME: tg_game_db
+      PORT: 8080
+      JWT_SECRET: 6e9b97f238f14c31ae110c94500dd4d5196b7241edeea4c29563b2af73f331b2
+      JWT_SECRET_REFRESH: s8F7kVx3Lq92BtYcZrjNPd0gHUbqWm4CyK1vXeMAo9tQGhLnEfJRIwSaYTZxu5Db
+      JWT_ACCESS_EXPIRES: 15
+      JWT_REFRESH_EXPIRES: 7
+      BOT_TOKEN: 8588060861:AAGMRYsCOHFCimZi6FNs3pkqpe83YITs1nU
+      ADMIN_JWT_SECRET: i5kdoIH7fvs9+yXk2GAJCBQ90zQcwX6mNvC9rxSMO6MsZXEffdvJOd3BA3jTFWhQ
+      ADMIN_JWT_EXPIRES: 60
+    ports:
+      - "8080:8080"
+
+  migrate:
+    image: migrate/migrate:latest
+    command: [
+      "-path", "/migrations",
+      "-database", "postgres://tg_user:tg_password@db:5432/tg_game_db?sslmode=disable",
+      "up"
+    ]
+    volumes:
+      - ./migrations:/migrations
+    depends_on:
+      - db
+
+  bot:
+    image: tg-backend-app:latest
+    container_name: tg_bot
+    restart: unless-stopped
+    depends_on:
+      - db
+    environment:
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_USER: tg_user
+      DB_PASSWORD: tg_password
+      DB_NAME: tg_game_db
+      PORT: 8080
+      JWT_SECRET: 6e9b97f238f14c31ae110c94500dd4d5196b7241edeea4c29563b2af73f331b2
+      JWT_SECRET_REFRESH: s8F7kVx3Lq92BtYcZrjNPd0gHUbqWm4CyK1vXeMAo9tQGhLnEfJRIwSaYTZxu5Db
+      JWT_ACCESS_EXPIRES: 15
+      JWT_REFRESH_EXPIRES: 7
+      BOT_TOKEN: 8588060861:AAGMRYsCOHFCimZi6FNs3pkqpe83YITs1nU
+      ADMIN_JWT_SECRET: i5kdoIH7fvs9+yXk2GAJCBQ90zQcwX6mNvC9rxSMO6MsZXEffdvJOd3BA3jTFWhQ
+      ADMIN_JWT_EXPIRES: 60
+    command: ["/app/telegram-bot"]
+
+volumes:
+  db_data:

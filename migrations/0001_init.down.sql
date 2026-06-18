@@ -1,0 +1,5 @@
+DROP TABLE IF EXISTS user_actions;
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS admin_users;
+DROP TABLE IF EXISTS withdrawal_requests;
+DROP EXTENSION IF EXISTS "pgcrypto";

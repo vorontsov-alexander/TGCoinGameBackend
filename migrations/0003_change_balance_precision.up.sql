@@ -1,0 +1,2 @@
+ALTER TABLE users
+ALTER COLUMN user_balance TYPE DECIMAL(18,3);
